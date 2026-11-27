@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subnetting-Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+ <img
+  src="images/college-logo.png"
+  alt="College Logo"
+  class="absolute left-6 top-1/2 -translate-y-1/2 w-24 h-24 object-contain"
+>
+  <div class="header-title">
+    <h1>Subnetting Calculator</h1>
+    <p class="made-by">Made by Ayush Purohit</p>
+    <p class="subtitle">
+      Enter an IPv4 address and a mask to see the subnet breakdown.
+    </p>
+  </div>
+
+  <div class="profile">
+    <img
+  src="images/user.png"
+  alt="Ayush Purohit"
+  class="w-20 h-20 rounded-full object-cover object-center border-2 border-gray-300 bg-white"
+>
+    <p>Ayush Purohit</p>
+  </div>
+</header>
+
+<div class="max-w-3xl mx-auto px-5 py-10 sm:py-14">
+  <div class="card p-5 sm:p-6">
+    <div>
+      <label class="text-xs" style="color:var(--muted)">IP address</label>
+      <input id="ipInput" class="field-input mono mt-1" type="text" inputmode="numeric"
+             placeholder="192.168.1.1" value="192.168.1.1" autocomplete="off" spellcheck="false">
+      <p id="ipError" class="text-xs mt-1 hidden" style="color:var(--error)">Please enter a valid IPv4 address.</p>
+    </div>
+
+    <div class="flex gap-1 mt-4 p-1 rounded-lg" style="background:var(--panel-2); width:fit-content;">
+      <button id="modeMaskBtn" type="button" class="mode-tab text-sm px-3 py-1.5 rounded-md">By subnet mask</button>
+      <button id="modeHostsBtn" type="button" class="mode-tab text-sm px-3 py-1.5 rounded-md">By required hosts</button>
+      <button id="modeVlsmBtn" type="button" class="mode-tab text-sm px-3 py-1.5 rounded-md">VLSM</button>
+    </div>
+
+    <div id="maskModeWrap" class="mt-4">
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_9rem] gap-3 items-start">
+        <div>
+          <label class="text-xs" style="color:var(--muted)">Subnet mask</label>
+          <input id="maskInput" class="field-input mono mt-1" type="text" inputmode="numeric"
+                 placeholder="255.255.255.0" autocomplete="off" spellcheck="false">
+          <p id="maskError" class="text-xs mt-1 hidden" style="color:var(--error)">Enter a valid subnet mask, e.g. 255.255.255.0</p>
+        </div>
+        <div class="hidden sm:block pt-6 text-center" style="color:var(--muted)">/</div>
+        <div>
+          <label class="text-xs" style="color:var(--muted)">CIDR</label>
+          <select id="cidrSelect" class="field-input mono mt-1"></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="hostsModeWrap" class="mt-4 hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_9rem] gap-3 items-start">
+        <div>
+          <label class="text-xs" style="color:var(--muted)">Number of Hosts</label>
+          <input id="hostsInput" class="field-input mono mt-1" type="number" min="1" step="1"
+                 placeholder="50" autocomplete="off">
+          <p id="hostsError" class="text-xs mt-1 hidden" style="color:var(--error)"></p>
+        </div>
+        <div>
+          <label class="text-xs" style="color:var(--muted)">Subnet mask of Host</label>
+          <div id="computedCidr" class="field-input mono mt-1" style="opacity:.85">—</div>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="vlsmModeWrap" class="mt-4 hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_9rem] gap-3 items-start">
+        <div>
+          <label class="text-xs" style="color:var(--muted)">Subnets</label>
+          <textarea id="vlsmReqInput" class="field-input mono mt-1" rows="4" spellcheck="false"
+            placeholder="Sales:50&#10;IT:20&#10;Guest:10&#10;Servers:5"></textarea>
+          <button id="vlsmClearBtn" type="button" class="ghost-btn text-xs mt-1.5">Clear</button>
+        </div>
+        <div>
+          <label class="text-xs" style="color:var(--muted)">Base block (CIDR)</label>
+          <select id="vlsmCidrSelect" class="field-input mono mt-1"></select>
+        </div>
+      </div>
+      <p id="vlsmError" class="text-xs mt-2 hidden" style="color:var(--error)"></p>
+    </div>
+  </div>
+
+
+  <div id="bitCard" class="card p-5 sm:p-6 mt-4">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-xs" style="color:var(--muted)">32-bit address</span>
+      <span class="text-xs flex items-center gap-3">
+        <span class="flex items-center gap-1" style="color:var(--net)"><span class="inline-block w-2 h-2 rounded-sm" style="background:var(--net)"></span>network</span>
+        <span class="flex items-center gap-1" style="color:var(--host)"><span class="inline-block w-2 h-2 rounded-sm" style="background:var(--host)"></span>host</span>
+      </span>
+    </div>
+    <div id="bitGrid" class="flex flex-wrap gap-x-2 mono"></div>
+  </div>
+
+
+  <div id="resultsWrap" class="card mt-4 overflow-hidden divide-y" style="border-color:var(--border)">
+  </div>
+
+
+  <section id="singleCharts" class="chart-grid mt-4">
+    <div class="card chart-card p-5">
+      <h2 class="text-base font-semibold">1. Network Bits vs Host Bits</h2>
+      <p class="text-sm mt-1 mb-3" style="color:var(--muted)">Shows how the 32-bit IPv4 address is divided.</p>
+      <div class="chart-container"><canvas id="bitsPieChart" aria-label="Network bits versus host bits pie chart"></canvas></div>
+    </div>
+    <div class="card chart-card p-5">
+      <h2 class="text-base font-semibold">2. Usable vs Reserved Addresses</h2>
+      <p class="text-sm mt-1 mb-3" style="color:var(--muted)">Shows usable host addresses compared with the remaining addresses in the subnet.</p>
+      <div class="chart-container"><canvas id="addressPieChart" aria-label="Usable versus reserved addresses pie chart"></canvas></div>
+    </div>
+  </section>
+
+  <div id="vlsmResultsWrap" class="mt-4 hidden space-y-3"></div>
+  <section id="vlsmChartCard" class="card chart-card p-5 mt-4 hidden">
+    <h2 class="text-base font-semibold">3. VLSM Subnet Allocation</h2>
+    <p class="text-sm mt-1 mb-3" style="color:var(--muted)">Compares the address-block sizes allocated to each requested subnet and the unused space in the base network.</p>
+    <div class="chart-container"><canvas id="vlsmPieChart" aria-label="VLSM subnet allocation pie chart"></canvas></div>
+  </section>
+
+  <p id="placeholderMsg" class="text-sm mt-4" style="color:var(--muted)">Results</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
