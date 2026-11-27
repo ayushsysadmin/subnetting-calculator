@@ -135,4 +135,4 @@ HTML5, CSS3, JavaScript (ES6), [Tailwind CSS](https://tailwindcss.com/) (CDN), [
 
 ## License
 
-MIT License. See `LICENSE`.
+MIT License. See[MIT License](LICENSE).
